@@ -27,7 +27,11 @@ if question:
     st.chat_message("user").write(question)
     with st.chat_message("assistant"):
         with st.spinner("Je consulte la prévision et la météo…"):
-            reponse, trace = agent.assistant(question)
+            try:
+                reponse, trace = agent.assistant(question)
+            except Exception as e:  # LLM injoignable (pas d'internet), clé invalide…
+                st.error(f"L'assistant n'a pas pu joindre le LLM : {e}")
+                st.stop()
         for t in trace:
             with st.expander(f"🔧 {t['outil']}({t['arguments']})"):
                 st.json(t["resultat"])

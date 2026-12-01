@@ -6,6 +6,7 @@
 - Open-Meteo (CC BY 4.0) : météo horaire (historique ERA5 et prévisions).
 """
 from io import StringIO
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -25,15 +26,21 @@ NOMS_METEO = {"temperature_2m": "temperature", "wind_speed_100m": "vent_100m",
               "shortwave_radiation": "rayonnement", "cloud_cover": "nuages"}
 HORIZON_MAX = 24  # heures
 
+# Fichiers relus quand les API ne répondent pas (mode hors ligne)
+DOSSIER_DATA = Path(__file__).parent / "data"
+SECOURS = DOSSIER_DATA / "secours.csv"        # copie du dernier téléchargement réussi
+HISTORIQUE = DOSSIER_DATA / "historique.csv"  # créé par entrainement.py
+DELAI_DIRECT = 20  # secondes : pour l'appli, on n'attend pas plus avant de passer hors ligne
+
 
 # ---------------------------------------------------------------- éCO2mix
-def _telecharger_eco2mix(dataset: str, debut: str) -> pd.Series:
+def _telecharger_eco2mix(dataset: str, debut: str, delai: int = 300) -> pd.Series:
     params = {
         "select": "date_heure,taux_co2",
         "where": f"taux_co2 is not null and date_heure >= date'{debut}'",
         "timezone": "UTC",
     }
-    r = requests.get(ODRE.format(dataset), params=params, timeout=300)
+    r = requests.get(ODRE.format(dataset), params=params, timeout=delai)
     r.raise_for_status()
     df = pd.read_csv(StringIO(r.text), sep=";")
     s = pd.Series(df["taux_co2"].values, index=pd.to_datetime(df["date_heure"], utc=True))
@@ -52,7 +59,7 @@ def charger_co2(debut: str = "2023-01-01") -> pd.Series:
 def co2_recent(jours: int = 3) -> pd.Series:
     """Dernières observations temps réel (horaires, UTC) : sert au moment de la prévision."""
     debut = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=jours)).strftime("%Y-%m-%d")
-    s = _telecharger_eco2mix("eco2mix-national-tr", debut)
+    s = _telecharger_eco2mix("eco2mix-national-tr", debut, delai=DELAI_DIRECT)
     # On ne garde que les heures complètes (4 quarts d'heure) pour ne pas biaiser la dernière valeur.
     g = s.resample("1h")
     s = g.mean()[g.count() == 4]
@@ -60,11 +67,11 @@ def co2_recent(jours: int = 3) -> pd.Series:
 
 
 # ---------------------------------------------------------------- Open-Meteo
-def _meteo(url: str, **params) -> pd.DataFrame:
+def _meteo(url: str, delai: int = 120, **params) -> pd.DataFrame:
     lat = ",".join(str(p[0]) for p in POINTS.values())
     lon = ",".join(str(p[1]) for p in POINTS.values())
     r = requests.get(url, params={"latitude": lat, "longitude": lon, "timezone": "UTC",
-                                  "hourly": ",".join(VARIABLES_METEO), **params}, timeout=120)
+                                  "hourly": ",".join(VARIABLES_METEO), **params}, timeout=delai)
     r.raise_for_status()
     blocs = []
     for point in r.json():  # une réponse par point
@@ -80,8 +87,38 @@ def meteo_historique(debut: str, fin: str) -> pd.DataFrame:
 
 
 def meteo_prevue(jours_passes: int = 3, jours_futurs: int = 2) -> pd.DataFrame:
-    return _meteo("https://api.open-meteo.com/v1/forecast",
+    return _meteo("https://api.open-meteo.com/v1/forecast", delai=DELAI_DIRECT,
                   past_days=jours_passes, forecast_days=jours_futurs)
+
+
+# ---------------------------------------------------------------- Données pour l'appli (+ secours)
+def donnees_recentes() -> tuple[pd.DataFrame, bool]:
+    """CO2 des 3 derniers jours + météo (passée et prévue), et un booléen « hors ligne ».
+
+    En ligne : on télécharge, puis on garde une copie dans data/secours.csv.
+    Si ODRÉ ou Open-Meteo ne répond pas (pas de Wi-Fi, API en panne, trop lente),
+    on relit la dernière copie : l'appli continue de marcher avec des données plus anciennes.
+    """
+    try:
+        co2 = co2_recent(jours=3)
+        meteo = meteo_prevue(jours_passes=3, jours_futurs=3)
+        df = pd.concat([co2, meteo], axis=1)
+        DOSSIER_DATA.mkdir(exist_ok=True)
+        df.to_csv(SECOURS)
+        return df, False
+    except requests.RequestException as e:  # erreur réseau, délai dépassé ou erreur HTTP
+        print("API injoignable, passage en mode hors ligne :", e)
+        return charger_secours(), True
+
+
+def charger_secours() -> pd.DataFrame:
+    """Les dernières données enregistrées : la copie de secours, sinon la fin de l'historique."""
+    for fichier in (SECOURS, HISTORIQUE):
+        if fichier.exists():
+            df = pd.read_csv(fichier, index_col=0, parse_dates=True)
+            return df.tail(24 * 7)  # une semaine suffit pour calculer les variables
+    raise RuntimeError("Pas d'accès aux données en direct et aucune copie de secours : "
+                       "lancez l'appli une fois avec internet (ou python entrainement.py).")
 
 
 # ---------------------------------------------------------------- Variables

@@ -9,8 +9,8 @@ N'importe quel autre fournisseur compatible (Groq, Ollama…) marche en changean
 import json
 import os
 import time
-from datetime import datetime
 
+import pandas as pd
 from dotenv import load_dotenv
 from openai import OpenAI, RateLimitError
 
@@ -29,7 +29,20 @@ pour expliquer brièvement pourquoi ce créneau est meilleur.
 - Donne le créneau (jour et heures), le CO2 prévu et le gain par rapport à maintenant, en 3 à 5 phrases.
 - Rappelle que c'est une prévision : l'erreur typique est de quelques g/kWh.
 - Si la question ne concerne pas l'électricité ou la consommation, dis-le poliment.
+- Si un outil renvoie un « avertissement » (mode hors ligne), préviens l'utilisateur en une phrase \
+que les données ne sont pas à jour.
 Nous sommes le {date}."""
+
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+
+
+def date_du_jour() -> str:
+    """Date et heure de Paris en français, ex. « mardi 01/12/2026, 15h23 (heure de Paris) ».
+
+    datetime.now() donnait le jour en anglais (« Tuesday ») et l'heure du serveur.
+    """
+    maintenant = pd.Timestamp.now(tz="Europe/Paris")
+    return f"{JOURS[maintenant.dayofweek]} {maintenant:%d/%m/%Y, %Hh%M} (heure de Paris)"
 
 
 def appeler(messages, **kw):
@@ -43,8 +56,7 @@ def appeler(messages, **kw):
 
 def assistant(question: str, outils=OUTILS, max_etapes: int = 6):
     """Renvoie (réponse texte, liste des appels d'outils effectués)."""
-    date = datetime.now().strftime("%A %d/%m/%Y, %Hh%M")
-    messages = [{"role": "system", "content": SYSTEME.format(date=date)},
+    messages = [{"role": "system", "content": SYSTEME.format(date=date_du_jour())},
                 {"role": "user", "content": question}]
     trace = []
     for _ in range(max_etapes):

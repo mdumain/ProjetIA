@@ -12,16 +12,20 @@ st.caption("Intensité carbone de l'électricité française : prévision 24 h (
            "Données : éCO2mix (RTE, ODRÉ, Licence Ouverte) et Open-Meteo (CC BY 4.0).")
 
 
-@st.cache_data(ttl=900)  # on ne recalcule la prévision que toutes les 15 min
-def prevision():
-    return outils.prevision_co2_tableau()
+try:  # outils garde les données 15 min en cache et passe en mode hors ligne si besoin
+    prev, obs = outils.prevision_co2_tableau()
+except RuntimeError as e:  # ni internet ni copie de secours : on explique au lieu de planter
+    st.error(str(e))
+    st.stop()
 
+if outils.hors_ligne():
+    st.warning(f"📴 Mode hors ligne : éCO2mix ou Open-Meteo ne répond pas. Prévision calculée avec les "
+               f"dernières données enregistrées (dernière mesure : {obs.index[-1]:%d/%m %Hh}).")
 
 onglet_prev, onglet_agent, onglet_exp = st.tabs(["📈 Prévision", "💬 Assistant", "🧪 Expériences"])
 
 # ------------------------------------------------------------------ 1. IA prédictive
 with onglet_prev:
-    prev, obs = prevision()
     obs = obs.tail(48).reset_index()
     obs.columns = ["heure", "co2"]
     prev["bas"] = prev["co2_prevu"] - prev["erreur_typique"]
@@ -61,7 +65,11 @@ with onglet_agent:
         with st.chat_message("user"):
             st.write(question)
         with st.chat_message("assistant"), st.spinner("L'agent réfléchit et appelle ses outils…"):
-            reponse, trace = agent.assistant(question)
+            try:
+                reponse, trace = agent.assistant(question)
+            except Exception as e:  # LLM injoignable (pas d'internet), clé invalide…
+                st.error(f"L'assistant n'a pas pu joindre le LLM : {e}")
+                st.stop()
             for t in trace:  # on montre les appels d'outils : c'est ce qu'on veut observer
                 with st.expander(f"🔧 {t['outil']}({t['arguments']})"):
                     st.json(t["resultat"])
