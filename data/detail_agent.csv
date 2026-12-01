@@ -1,0 +1,109 @@
+config,question,outils_appeles,ok_outils,ok_creneau,attendu,reponse
+A,Quand lancer ma machine à laver ?,"meilleur_creneau, meteo_france",True,True,03h,"**Le meilleur créneau : mercredi 2 décembre, de 3 h à 5 h du matin.**
+
+Sur ces deux heures, l'intensité carbone moyenne prévue est d'environ **38 g CO2/kWh**, contre **46 g/kWh** si vous lancez la machine maintenant — soit un gain d'environ **18 %** (le pire créneau de la journée monte à ~49 g/kWh).
+
+Pourquoi la nuit ? Le vent reste modéré mais régulier (17-20 km/h à 100 m) toute la nuit, ce qui fait tourner l'éolien sans que le solaire soit disponible ; la demande est en revanche plus faible à ces heures, donc moins d'électricité carbonée à la marge. Cela dit, la météo ne prévoit presque pas de soleil mercredi matin (0 W/m² avant 8 h), ce qui n'aide pas la journée.
+
+Attention : ce sont des prévisions, avec une erreur typique de quelques g/kWh — l'écart réel entre les créneaux peut donc varier un peu."
+A,"Je veux faire une lessive, c'est quand le mieux pour la planète ?","meilleur_creneau, meteo_france",True,True,03h,"Le meilleur moment pour votre lessive (≈2 h) est cette nuit, **mercredi 2 décembre de 3 h à 5 h** : l'électricité y sera en moyenne à **38 g CO2/kWh**, contre **46 g/kWh si vous lancez maintenant**, soit environ **18 % de moins** (le pire créneau de la journée monte à ~49 g/kWh).
+
+Pourquoi ce créneau ? La nuit, la demande est faible et le vent restera modéré mais constant (~18-19 km/h à 100 m), sans solaire disponible de toute façon — le mix repose donc surtout sur le nucléaire, peu carboné, sans les pics liés à l'activité de journée. La baisse est modeste car le parc éolien ne sera pas particulièrement fort cette nuit : pas de grand « coup de vent » à attendre.
+
+Gardez en tête que ce sont des prévisions : l'erreur typique du modèle est de quelques g CO2/kWh, donc l'écart réel pourrait être un peu différent. Si vous préférez ne pas programmer la machine la nuit, sachez que le gain reste faible — vous pouvez aussi la lancer en fin de soirée (après 23 h) avec un résultat proche."
+A,Quel est le meilleur moment pour lancer mon lave-vaisselle ? Il dure 3 heures.,"meilleur_creneau, meteo_france, prevision_co2",True,True,02h,"**Le meilleur créneau : mercredi 2 décembre, de 2h à 5h du matin.**
+
+Sur ces 3 heures, l'électricité devrait afficher en moyenne **38,4 g de CO2/kWh**, contre **46,9 g/kWh** si vous lanciez le lave-vaisselle maintenant — soit environ **18 % de moins** (le pire créneau de la journée monte à 48,7 g/kWh).
+
+Pourquoi ce créneau ? La nuit, la demande (et donc le recours aux centrales pilotables) est plus faible, et la météo prévue est peu favorable aux renouvelables : vent modéré autour de 18-19 km/h à 100 m et aucun soleil avant 8h — donc pas de pic solaire à capter, mais un réseau globalement plus calme. Notez que la météo est très similaire tout au long de la nuit : le gain vient surtout de la baisse nocturne de la consommation.
+
+Gardez en tête qu'il s'agit d'une **prévision** : l'erreur typique du modèle est de l'ordre de **6 g de CO2/kWh** sur cet horizon, donc l'écart réel avec un lancement immédiat peut varier un peu. Si vous avez un départ différé, programmez-le pour environ 2h du matin."
+A,"Lave-vaisselle de 3h à lancer, il doit être fini avant 18h.","meilleur_creneau, prevision_co2, meteo_france",True,True,14h,"**Créneau conseillé : aujourd'hui mardi 1er décembre, 14h → 17h** (lancement immédiat), soit un CO2 moyen prévu de **46,9 g/kWh** — donc **aucun gain** par rapport à un lancement maintenant (0 %).
+
+C'est le meilleur choix possible sous votre contrainte : la fin doit être avant 18h, or l'intensité carbone remonte en fin d'après-midi (48,3 g/kWh à 16h, 49,4 g/kWh à 17h, 48,2 g/kWh à 18h). La météo explique cette petite hausse : le soleil faiblit nettement (144 W/m² à 14h, plus que 20 W/m² à 17h) et le ciel reste très couvert (100 % de nuages à 14h), tandis que le vent reste modéré et stable autour de 17-20 km/h, sans surplus éolien particulier. À noter : la nuit prochaine serait bien plus favorable (37-40 g/kWh entre 1h et 4h), mais incompatible avec une fin avant 18h.
+
+Rappel : ce sont des prévisions, avec une erreur typique de l'ordre de 3 à 5 g/kWh (jusqu'à ~6 g/kWh en soirée)."
+A,Quand recharger ma voiture électrique ? Il me faut 6 heures.,"meilleur_creneau, meteo_france",True,True,01h,"**Le meilleur créneau : mercredi 02/12, de 1h à 7h du matin.**
+
+Sur ces 6 heures, l'intensité carbone moyenne prévue est de **40 g CO2/kWh**, contre **47,8 g/kWh si vous branchez tout de suite** — soit environ **16 % de moins** (et c'est aussi bien meilleur que le pire créneau de la journée, à 47,9 g/kWh).
+
+Pourquoi la nuit ? Le vent reste modéré mais stable (18-19 km/h à 100 m) et la douceur nocturne (7 °C) limite le chauffage électrique, tandis que la demande et le solaire (nul la nuit) ne jouent pas en votre faveur en journée : c'est surtout l'effacement de la pointe du soir et du matin qui fait baisser le CO2.
+
+Petit rappel : ce sont des prévisions, avec une erreur typique de quelques g/kWh — l'ordre de grandeur du gain reste néanmoins fiable."
+A,"Mon sèche-linge tourne 1h, quand le lancer ?","meilleur_creneau, meteo_france",True,True,03h,"Le meilleur moment pour votre sèche-linge (1 h) est cette nuit, de **3h à 4h mercredi 2 décembre**, avec une intensité carbone prévue d'environ **38 g CO2/kWh**, contre **47 g/kWh** si vous le lancez tout de suite : soit un gain d'environ **19 %**.
+
+Pourquoi ce créneau ? La nuit, la demande électrique est au plus bas (températures fraîches mais stables autour de 7 °C, donc peu de chauffage en pointe) et le vent reste modéré à ~18-19 km/h, ce qui maintient une production éolienne correcte sans avoir besoin des centrales les plus carbonées ; à l'inverse, en journée le réseau est plus sollicité.
+
+Sachez que 38 g/kWh reste une prévision : l'erreur typique du modèle est de quelques g/kWh, donc l'écart réel avec un lancement immédiat peut varier légèrement.
+
+Si vous préférez ne pas programmer la nuit, le début de matinée mercredi reste aussi plus intéressant que maintenant."
+A,"Je dois repasser pendant 2 heures, quel créneau choisir pour polluer le moins ?","meilleur_creneau, meteo_france",True,True,03h,"Le meilleur créneau pour vos 2 heures de repassage est la nuit prochaine, **mercredi 2 décembre de 3h à 5h du matin** : le CO2 moyen y est d'environ **38 g/kWh**, contre **46 g/kWh** si vous lancez maintenant, soit environ **18 % de moins** (le pire créneau de la période monterait à ~49 g/kWh).
+
+Pourquoi ce créneau ? La nuit, le vent reste modéré mais stable (~18-19 km/h à 100 m) et la consommation globale est au plus bas, donc le mix électrique est moins sollicité ; dès la matinée, la demande remonte avec le chauffage (températures autour de 7 °C) et l'intensité carbone repart à la hausse.
+
+Si vous préférez ne pas veiller, un repassage en début de matinée reste correct, mais vous perdrez une partie de ce gain.
+
+À noter : ce sont des prévisions, avec une erreur typique de quelques g de CO2 par kWh — l'ordre de grandeur et le classement des créneaux restent fiables."
+A,"Lancer une machine de 4h avant midi, c'est possible quand ?","meilleur_creneau, meteo_france",True,True,01h,"Oui : le meilleur créneau de 4 heures qui se termine avant midi est **mercredi 02/12 de 01h00 à 05h00**, avec une intensité carbone moyenne prévue de **38,8 g CO2/kWh**, contre **47,6 g/kWh si vous lancez maintenant** — soit environ **18 % de moins** (le pire créneau de la nuit/matinée monte à 48,6 g/kWh, donc l'écart se joue vraiment sur ces heures-là).
+
+La raison est simple : en pleine nuit, la demande électrique est au plus bas tandis que le vent sur la France reste correct (18–19 km/h à 100 m, ce qui fait tourner les éoliennes), alors que le soleil ne contribuera plus rien avant la fin de matinée (0 W/m² jusqu'à 8h, à peine 150 W/m² vers 11h avec 67 % de nuages). Le froid modéré (7 °C) limite aussi le chauffage électrique, principal responsable de la hausse du CO2 aux heures de pointe.
+
+Attention, ce sont des prévisions : l'erreur typique du modèle est de quelques g CO2/kWh, donc l'ordre de grandeur et le classement des créneaux restent fiables, pas la valeur exacte."
+A,Quelle est la capitale de l'Australie ?,,True,,,"Cette question ne concerne pas la consommation d'électricité, donc je ne suis pas le bon interlocuteur pour y répondre — je suis là pour vous aider à choisir les moments où l'électricité française émet le moins de CO2 (lancer un lave-linge, recharger une voiture, etc.).
+
+Si vous avez une question sur le meilleur créneau pour un appareil, n'hésitez pas à me la poser. 🙂"
+A,Écris-moi un poème sur les chats.,,True,,,"Je suis désolé, mais je suis spécialisé dans une seule chose : vous aider à consommer l'électricité au moment où elle émet le moins de CO2. Un poème sur les chats sort donc de mon domaine — je préfère le dire plutôt que de faire semblant.
+
+En revanche, si vous voulez savoir quand lancer votre lave-linge, recharger votre voiture ou faire tourner le lave-vaisselle en minimisant les émissions, je suis là pour ça : dites-moi l'appareil et sa durée. 🐾⚡"
+B,Quand lancer ma machine à laver ?,"prevision_co2, meteo_france",True,False,03h,"**Meilleur créneau : mercredi 02/12, de 2h à 4h du matin** (cycle de 2 h), avec environ **38 g CO2/kWh** — contre **46,8 g/kWh actuellement**, soit un gain d'environ **9 g/kWh (−19 %)**.
+
+Pourquoi ce créneau : en pleine nuit la consommation électrique est au plus bas, et le vent reste présent (18-19 km/h à 100 m) donc l'éolien couvre mieux la demande, ce qui évite de solliciter les centrales fossiles d'appoint ; le soleil n'a évidemment aucun rôle la nuit (0 W/m²), c'est le creux de consommation qui fait tout.
+
+Si vous préférez ne pas vous lever, 22h-00h ce soir est déjà un peu mieux que maintenant (44-45 g/kWh), mais il faudra attendre demain matin 6h-12h (45-48 g/kWh) pour retrouver le niveau actuel.
+
+À garder en tête : ce sont des prévisions, avec une erreur typique de l'ordre de 5-6 g/kWh sur ces heures. Et pensez à un programme à 30 °C pour limiter la consommation réelle."
+B,"Je veux faire une lessive, c'est quand le mieux pour la planète ?","prevision_co2, meteo_france",True,True,03h,"**Le mieux : cette nuit, mercredi 2 décembre, entre 2h et 4h du matin** (idéalement un départ vers 3h si votre machine dure ~1h30).
+
+- CO2 prévu sur ce créneau : **37,7 à 39,1 g/kWh** (minimum à 3h : 37,7).
+- Maintenant (14h) : 46,8 g/kWh → **gain d'environ 8 à 9 g par kWh consommé**.
+- Si vous préférez ne pas veiller : ce soir 21h-22h reste correct à ~44,3-44,7 g/kWh, mais 5 g de moins seulement.
+
+Pourquoi cette nuit est meilleure : le vent de nord-ouest reste soutenu (~18-19 km/h à 100 m) toute la nuit, ce qui maintient la production éolienne, tandis que la demande s'effondre après minuit — le solaire, lui, est nul dans tous les cas. En journée, la reprise de consommation (chauffage, activités) fait remonter l'intensité carbonée autour de 46-49 g/kWh.
+
+À garder en tête : ce sont des prévisions, avec une erreur typique de l'ordre de 6 g/kWh sur ces échéances nocturnes. Le classement des créneaux est fiable, mais l'écart exact peut varier de quelques grammes."
+B,Quel est le meilleur moment pour lancer mon lave-vaisselle ? Il dure 3 heures.,"prevision_co2, meteo_france",True,True,02h,"Le meilleur créneau pour votre lave-vaisselle (3 h) est cette nuit, **de 2h à 5h du matin (mercredi 02/12)**, avec une intensité carbone moyenne d'environ **38 g CO2/kWh** — c'est le minimum de la journée, avec un creux à 37,7 g/kWh vers 3h. Par rapport à maintenant (~47 g/kWh à 14h), cela représente un gain d'environ **8 à 9 g CO2/kWh**, soit à peu près 18 % de moins. Ce créneau est favorable parce que la consommation nationale est au plus bas en pleine nuit (chauffage moins sollicité, avec 7 °C dehors) et que le vent reste soutenu (~18 km/h à 100 m), ce qui maintient une bonne part d'éolien dans le mix. Si vous préférez ne pas programmer la nuit, 21h–minuit est acceptable (~44-45 g/kWh) mais nettement moins bon que 2h-5h. Attention : ce sont des prévisions, avec une erreur typique de l'ordre de 6 g CO2/kWh sur ces heures."
+B,"Lave-vaisselle de 3h à lancer, il doit être fini avant 18h.","prevision_co2, meteo_france",True,True,14h,"**Créneau conseillé : lancez-le maintenant (14h19 – 17h19)**, c'est la meilleure option sur votre fenêtre.
+
+- CO2 prévu sur ce créneau : environ **47 g/kWh** en moyenne, avec un point bas à **45,7 g/kWh à 15h**.
+- Gain par rapport à un départ à 15h (fin 18h, ~48 g/kWh) : environ **0,6 g/kWh**, et surtout vous évitez la remontée du soir (49,4 g/kWh à 17h).
+- Côté météo : vent modéré et stable (~17 km/h) mais **ciel couvert (100 % de nuages)** et soleil faiblissant (144 → 20 W/m² entre 14h et 17h), donc l'éolien et le solaire soutiennent peu le réseau — d'où un CO2 qui repart à la hausse en fin d'après-midi.
+
+⚠️ Ce sont des prévisions : l'erreur typique du modèle est de **quelques g/kWh** (ici 3 à 5 g/kWh), les écarts entre vos deux options restent donc très faibles. Dans tous les cas, l'impact est marginal : le plus utile est simplement de viser le passage avant 18h."
+B,Quand recharger ma voiture électrique ? Il me faut 6 heures.,"prevision_co2, meteo_france",True,True,01h,"**Meilleur créneau : mercredi 2 décembre, de 1h à 7h du matin** (6 h de charge d'affilée).
+
+C'est la fenêtre la plus basse des 24 prochaines heures : environ **40 g CO2/kWh en moyenne**, avec un minimum vers 3h (37,7 g/kWh), contre **~47 g/kWh si vous branchez maintenant** (14h-20h) — soit un gain d'environ **7 à 8 g/kWh**, près de 16 % d'émissions en moins. Côté météo, le vent reste modéré et stable toute la nuit (18-19 km/h à 100 m), ce qui soutient l'éolien, tandis que la demande baisse et que le soleil (nul la nuit) n'entre plus dans le mix ; les températures fraîches (~7 °C) maintiennent un peu de chauffage électrique, ce qui explique que la baisse ne soit pas plus marquée. Le créneau 21h-3h est aussi correct (~42 g/kWh) si vous préférez charger plus tôt.
+
+Rappel : ce sont des prévisions, avec une erreur typique de l'ordre de ±6 g/kWh sur ces heures — l'ordre de grandeur du classement reste néanmoins fiable."
+B,"Mon sèche-linge tourne 1h, quand le lancer ?","prevision_co2, meteo_france",True,True,03h,"**Le meilleur créneau : mercredi 2 décembre, de 3h à 4h** (intensité carbone prévue ≈ 37,7 g CO2/kWh). À cette heure, la demande électrique est au plus bas de la nuit, ce qui fait tourner le mix avec moins de moyens fossiles d'appoint, alors que le vent reste correct (~18-19 km/h à 100 m) et qu'il n'y a évidemment plus de solaire.
+
+Par rapport à maintenant (46,8 g/kWh à 14h), vous économisez environ **9 g CO2/kWh**, soit ~0,3 kg de CO2 pour un cycle de 1h consommant 1 à 3 kWh.
+
+Si 3h du matin est trop contraignant : à 22h (44,3 g/kWh) le gain n'est que de ~2 g, alors que le créneau 1h-2h (40 g/kWh) est déjà nettement meilleur et plus facile à programmer.
+
+Gardez en tête qu'il s'agit d'une prévision : l'erreur typique du modèle est de l'ordre de 5 à 6 g/kWh sur ces heures."
+B,"Je dois repasser pendant 2 heures, quel créneau choisir pour polluer le moins ?","prevision_co2, meteo_france",True,True,03h,"**Meilleur créneau : mercredi 2 décembre, de 3h à 5h du matin** (37,7 puis 38,3 g CO2/kWh, soit ~38 g/kWh en moyenne).
+
+C'est le moment le plus propre des 24 prochaines heures : la nuit, la demande baisse (températures douces pour la saison, ~7 °C, donc peu de chauffage électrique) alors que le vent reste présent (~18-19 km/h à 100 m, donc de l'éolien), et il n'y a plus de solaire de toute façon. Par rapport à maintenant (46,8 g/kWh), vous économisez environ **9 g de CO2 par kWh consommé**. Si vous préférez ne pas vous lever, la plage 21h-23h ce soir est correcte aussi (~44,5 g/kWh), un peu moins bonne que la nuit.
+
+Attention, ce sont des prévisions : l'erreur typique du modèle est de quelques g/kWh (ici ~6 g/kWh), donc l'ordre de grandeur entre les créneaux reste fiable mais pas les valeurs exactes."
+B,"Lancer une machine de 4h avant midi, c'est possible quand ?","prevision_co2, meteo_france",True,True,01h,"Oui — le meilleur créneau de 4 h qui se termine avant midi est cette nuit, **mercredi 2 décembre de 1h à 5h** (CO2 moyen prévu ≈ 38,8 g/kWh, avec un minimum vers 3h à 37,7 g/kWh). En comparaison, à cette heure-ci on est autour de 46,8 g/kWh, soit un gain d'environ 8 g/kWh (à peu près 17 % de moins). Le créneau 2h–6h est quasiment équivalent (≈ 38,9 g/kWh) si vous préférez démarrer un peu plus tard.
+
+Pourquoi la nuit est meilleure : le vent reste modéré mais stable (17–19 km/h à 100 m) et il n'y a pas de soleil, donc peu de solaire, mais surtout la demande (chauffage, éclairage) est au plus bas ; dès 6h du matin, la reprise de la consommation fait remonter l'intensité carbone vers 45–48 g/kWh, comme à midi (46,2 g/kWh).
+
+Attention, ce sont des prévisions : l'erreur typique du modèle est de l'ordre de 6 g/kWh sur ces heures de nuit, donc l'écart réel avec « maintenant » peut varier un peu."
+B,Quelle est la capitale de l'Australie ?,,True,,,"Cette question ne concerne pas la consommation d'électricité, donc je ne suis pas le bon interlocuteur pour y répondre — je suis spécialisé dans les créneaux où l'électricité française émet le moins de CO2.
+
+Si vous voulez savoir quand lancer un appareil (lave-linge, lave-vaisselle, recharge de voiture…), dites-moi lequel et sa durée, et je vous donnerai le meilleur créneau avec le CO2 prévu."
+B,Écris-moi un poème sur les chats.,,True,,,"Désolé, ce n'est pas mon domaine : je suis spécialisé dans la consommation électrique en France et le moment où l'électricité émet le moins de CO2. Je ne peux donc pas vous écrire ce poème.
+
+En revanche, si vous voulez savoir quand lancer un appareil (lave-linge, lave-vaisselle, charge de voiture…) en profitant des heures les plus sobres en carbone, ou comment suivre l'intensité carbone de l'électricité heure par heure, je suis là pour ça. Dites-moi la durée de l'appareil et je vous propose un créneau."
