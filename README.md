@@ -253,4 +253,4 @@ Les tests unitaires couvrent la recommandation, la météo, la validation des ou
 - [Cours et TP d'intelligence artificielle — BUT3](https://github.com/davidlaiymani/IA_BUT3) : TP5 (séries temporelles), TP7 (LLM et outils).
 - [Streamlit](https://docs.streamlit.io/), [statsmodels](https://www.statsmodels.org/), [XGBoost](https://xgboost.readthedocs.io/), [Ollama](https://docs.ollama.com/).
 
-Projet réalisé avec assistance IA pour la programmation et la documentation ; les choix techniques et les résultats doivent être compris et validés par les auteurs.
+Projet réalisé avec assistance IA pour la programmation et la documentation ;
