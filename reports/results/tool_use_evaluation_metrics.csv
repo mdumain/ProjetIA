@@ -1,0 +1,4 @@
+configuration,n_questions,temps_moyen_s,statut_ok_pct,selection_ok_pct,selection_ok_n,arguments_ok_pct,arguments_ok_n,reussite_pct,reussite_n,hallucination_pct,hallucination_n,limites_ok_pct,limites_ok_n
+A,30,28.623,100.0,100.0,10,,0,,0,,0,,0
+B,30,53.0,96.67,70.0,20,40.0,10,,0,,0,,0
+C,30,72.193,90.0,53.33,30,35.0,20,,0,,0,,0

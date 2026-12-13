@@ -1,112 +1,256 @@
-# 🔌 Le meilleur moment pour consommer
+# EcoTime — Le meilleur moment pour consommer
 
-Sujet 16 du projet : **séries temporelles × tool use**.
+Projet universitaire de BUT3 Informatique — Intelligence artificielle (TP5 et TP7).
 
-Un modèle prévoit l'intensité carbone de l'électricité française (g de CO₂ par kWh) pour les 24 prochaines heures. Un agent LLM répond à « quand lancer ma machine à laver ? » en appelant cette prévision et la météo.
+EcoTime est une application web qui aide à choisir quand utiliser un appareil électrique en France afin de minimiser ses émissions estimées de CO₂. Elle prévoit l'intensité carbone de l'électricité sur 24 heures et peut prendre en compte la météo pour le séchage extérieur du linge après un lavage. Un assistant en français interroge ces fonctions grâce au Tool use.
 
-## Installation et lancement
+## Fonctionnalités
+
+- Prévisions SARIMA : 48 demi-heures, graphique et statistiques (minimum, maximum, moyenne).
+- Optimisation d'un cycle selon sa durée et sa consommation en kWh, avec contrainte météo facultative.
+- Assistant Qwen3 via Ollama : choix d'outils, validation des paramètres, exécution Python et réponse en français.
+- Visualisation des arguments et des résultats des outils dans Streamlit.
+- Comparaison expérimentale des modèles prédictifs et des configurations du LLM.
+
+## Installation et démarrage
+
+### Prérequis
+
+- Python (utiliser de préférence la version et les dépendances de l'environnement validé lors du développement), Git et Ollama.
+- Connexion Internet pour télécharger les données, les dépendances et le modèle Qwen3, puis pour les données RTE et Open-Meteo.
+- Mémoire suffisante pour Qwen3 1.7B et SARIMA. Sous Windows, WSL est possible ; conserver de préférence l'environnement virtuel sur le système de fichiers Linux.
+
+Cloner ce dépôt depuis son adresse GitHub, puis se placer dans sa racine (le dossier contenant `app.py`). Sous Linux/WSL :
 
 ```bash
-uv venv --python 3.11 && source .venv/bin/activate
-uv pip install -r requirements.txt
-cp .env.example .env              # puis mettre sa clé DeepSeek
-python entrainement.py            # télécharge les données, entraîne, enregistre modele_co2.joblib (~1 min)
-python evaluation_agent.py        # expérience sur l'agent (≈ 40 appels au LLM)
-streamlit run app.py              # application complète (prévision, assistant, expériences)
-streamlit run chat.py             # mini interface : on pose directement ses questions
+python3 -m venv ~/venvs/ecotime
+source ~/venvs/ecotime/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+cp .env.example .env
 ```
 
-## Fichiers
+Si `requirements-lock.txt` a été fourni et vérifié pour la même version de Python et le même système, utiliser ce fichier à la place de `requirements.txt` pour retrouver les versions de l'expérience.
 
-| Fichier | Rôle |
-|---|---|
-| `donnees.py` | téléchargement éCO2mix + Open-Meteo, construction des variables |
-| `entrainement.py` | découpage temporel, références, gradient boosting, expérience, sauvegarde du modèle |
-| `outils.py` | les 3 fonctions exposées au LLM et leur description JSON Schema |
-| `agent.py` | la boucle de l'agent (SDK `openai` + DeepSeek `deepseek-flash`, réglé dans `.env`) |
-| `evaluation_agent.py` | l'expérience sur l'agent (questions annotées à la main) |
-| `app.py` | l'application Streamlit (prévision, assistant, expériences) |
-| `chat.py` | mini interface de discussion avec l'agent |
+Installer [Ollama](https://ollama.com/download) puis, dans un terminal :
 
-## Données
+```bash
+ollama serve
+```
 
-| Source | Contenu | Licence |
-|---|---|---|
-| [éCO2mix national consolidé](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-cons-def/) (RTE, ODRÉ) | taux de CO₂, 2023 → août 2026, à la demi-heure | Licence Ouverte Etalab 2.0 |
-| [éCO2mix national temps réel](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/) (RTE, ODRÉ) | taux de CO₂ depuis sept. 2026, au quart d'heure | Licence Ouverte Etalab 2.0 |
-| [Open-Meteo](https://open-meteo.com/) (archive ERA5 + prévisions) | température, vent à 100 m, rayonnement, nuages | CC BY 4.0 |
+Si le serveur est déjà actif, ne pas démarrer une deuxième instance. Dans un autre terminal :
 
-Les deux séries éCO2mix sont recollées puis moyennées **à l'heure**. La météo est la moyenne de 8 villes (Paris, Lille, Nantes, Lyon, Toulouse, Marseille, Strasbourg, Brest), pour approcher un « climat national ».
+```bash
+ollama pull qwen3:1.7b
+ollama list
+curl http://localhost:11434/api/tags
+```
 
-## Notion 1 — Séries temporelles (IA prédictive)
+Le fichier `.env` doit contenir :
 
-**Approche supervisée « directe »** (TP5) : on transforme la série en tableau. Une ligne = (instant d'origine *o*, horizon *h* de 1 à 24 h), la cible = CO₂ à *o + h*. Un **seul** modèle pour tous les horizons : *h* est une variable.
+```dotenv
+OLLAMA_MODEL=qwen3:1.7b
+OLLAMA_BASE_URL=http://localhost:11434/v1/
+```
 
-Variables :
-- **passé, connu à l'origine** : CO₂ à l'origine, 3 h avant, moyenne des 24 dernières heures, CO₂ à la même heure la veille ;
-- **calendrier de l'heure cible** : heure, jour de la semaine, mois (heure de Paris) ;
-- **météo à l'heure cible** : vent (→ éolien), rayonnement (→ solaire), température (→ chauffage, donc centrales à gaz), nuages, et leur évolution depuis l'origine.
+Aucune clé API de LLM n'est nécessaire avec Ollama. Le fichier `.env` ne doit pas être publié. Le client compatible OpenAI utilise une valeur factice `ollama`, et non un secret.
 
-Modèle : `HistGradientBoostingRegressor` (scikit-learn). Pas de mélange passé/futur : apprentissage avant le **1er juin 2026**, test du 1er juin au 24 novembre 2026 (découpage temporel, jamais aléatoire).
+### Préparer les données et entraîner les modèles
 
-### Expérience : la météo aide-t-elle ? Bat-on les références naïves ?
+Si les fichiers générés ne sont pas fournis, exécuter ces commandes à la racine du dépôt, dans cet ordre :
 
-MAE sur la période de test (CO₂ moyen sur le test : 23,6 g/kWh) :
+```bash
+python -m src.collect_data
+python -m src.preprocessing
+python -m src.features
+python -m src.baselines
+python -m src.train_sarima
+python -m src.train
+```
 
-| Modèle | MAE (g/kWh) |
-|---|---|
-| Gradient boosting **avec** météo | **5,53** |
-| Gradient boosting sans météo | 5,99 |
-| Référence : même heure la veille | 6,46 |
-| Référence : persistance (dernière valeur) | 8,96 |
+Les scripts reconstruisent les données historiques et les modèles `models/sarima.pkl` et `models/xgboost.joblib`. Les notebooks d'exploration, de préparation et de modélisation permettent de reproduire les analyses et la comparaison finale (`reports/results/final_metrics.csv`).
 
-MAE par horizon :
+Ne charger que des fichiers pickle/joblib de confiance. En cas d'incompatibilité de versions lors du chargement, revenir à l'environnement d'entraînement ou régénérer les modèles avec l'environnement retenu, puis vérifier les métriques.
 
-| h | GB avec météo | GB sans météo | Persistance | Veille |
-|---|---|---|---|---|
-| 1 | 3,37 | 3,09 | **2,20** | 6,41 |
-| 6 | **5,44** | 5,94 | 9,50 | 6,49 |
-| 12 | **5,98** | 6,57 | 10,58 | 6,50 |
-| 24 | **5,60** | 6,27 | 6,51 | 6,51 |
+Vérifier SARIMA avant de lancer l'application :
 
-Lecture : à 1 h, rien ne bat la persistance (le CO₂ varie peu en une heure). Au-delà de 3 h, le modèle bat les deux références, et la météo fait gagner environ 10 % d'erreur. L'erreur typique par horizon est affichée dans l'application comme une bande d'incertitude, et l'agent la reçoit.
+```bash
+python -c "from src.predict import load_model; load_model(); print('SARIMA OK')"
+```
 
-## Notion 2 — Tool use (IA générative)
+### Lancer l'application web
 
-L'agent (boucle du TP7) dispose de trois outils :
+Avec Ollama démarré et l'environnement Python activé :
 
-| Outil | Ce qu'il fait |
-|---|---|
-| `prevision_co2(heures)` | la prévision heure par heure, avec l'erreur typique |
-| `meilleur_creneau(duree_heures, avant_heure?)` | fenêtre de N heures consécutives au CO₂ moyen minimal, comparée à « maintenant » |
-| `meteo_france(heures)` | vent, soleil, température prévus, pour **expliquer** le créneau |
+```bash
+python -m streamlit run app.py --server.fileWatcherType none
+```
 
-Choix de conception : **le calcul du minimum est fait en Python**, pas par le LLM. Le LLM traduit la question (« lave-vaisselle de 3 h, fini avant 18 h » → `duree_heures=3, avant_heure="18:00"`), appelle les outils et rédige l'explication.
+Ouvrir <http://localhost:8501>. Le serveur est local ; la publication du dépôt GitHub ne déploie pas l'application sur Internet. Aucun réentraînement ne doit être effectué à chaque interaction : le modèle sauvegardé est chargé et mis en cache, puis son état est actualisé avec les observations récentes sans réestimation de ses paramètres (`refit=False`).
 
-### Expérience : outil de calcul ou LLM seul ?
+### Utiliser le terminal
 
-`evaluation_agent.py` : 10 questions annotées à la main (8 sur la consommation, 2 hors sujet), deux configurations :
-- **A** : tous les outils ;
-- **B** : sans `meilleur_creneau` ; le LLM doit trouver lui-même le minimum dans les 24 valeurs.
+```bash
+python -m src.predict
+python -m src.recommendation --duration 120 --energy 0.8
+python -m src.weather --city Belfort --hours 6
+python -m src.tools
+python -m src.agent
+```
 
-Mesures : bons outils et bons arguments (ou refus pour les hors-sujet), et bon créneau (l'heure de début optimale, calculée en Python, apparaît-elle dans la réponse ?).
+Exemple de demande : « Quand lancer une machine de 2 heures qui consomme 800 Wh ? »
 
-Résultats (1er décembre 2026, `deepseek-flash`, température 0) :
+## Architecture
 
-| Configuration | bons outils / refus | bon créneau |
-|---|---|---|
-| A : avec `meilleur_creneau` | 10/10 | 8/8 |
-| B : le LLM cherche seul | 10/10 | 7/8 |
+```mermaid
+flowchart TD
+    U[Utilisateur] --> S[Streamlit]
+    S --> P[Prévisions et optimisation - TP5]
+    S --> A[Agent Qwen3 / Ollama - TP7]
+    A --> T[Validation et exécution des outils]
+    T --> P
+    T --> W[Open-Meteo]
+    P --> M[SARIMA sauvegardé]
+    P --> R[RTE éCO2mix]
+    T -->|Résultat JSON| A
+    A -->|Réponse et trace| S
+```
 
-Lecture :
-- Les deux configurations choisissent toujours les bons outils et refusent les 2 questions hors sujet sans appeler d'outil.
-- L'erreur de B (« machine à laver ») : le LLM propose 2h-4h au lieu de 3h-5h. Il a lu les 24 valeurs et « estimé » le minimum au lieu de le calculer. L'écart de CO₂ est minime (≈ 38 g/kWh dans les deux cas, bien en dessous de l'erreur du modèle), mais c'est le type d'erreur attendu : **un LLM prédit du texte, il ne calcule pas**. En A, le calcul est fait en Python et ne peut pas se tromper.
-- Limites de l'expérience : 8 questions seulement (une erreur = 12 points), une seule exécution, et une vérification grossière (recherche de l'heure de début dans le texte).
+```text
+app.py                     Interface Streamlit
+src/
+  collect_data.py          Collecte historique RTE
+  preprocessing.py         Nettoyage des séries temporelles
+  features.py              Variables calendaires et retards
+  baselines.py             Modèles de référence
+  train_sarima.py          Entraînement SARIMA
+  train.py                 Entraînement XGBoost
+  predict.py               Prévisions à partir du modèle sauvegardé
+  recommendation.py        Optimisation des créneaux
+  weather.py               API Open-Meteo et critères de séchage
+  tools.py                 Interfaces et schémas JSON des outils
+  agent.py                 Connexion Ollama et boucle d'exécution
+  evaluate_agent.py        Expérimentation du Tool use
+  validate_sarima.py       Validation temporelle indépendante
+notebooks/                 Exploration, préparation, modélisation
+data/                      Données brutes, traitées et d'évaluation
+models/                    Modèles générés localement
+reports/                   Graphiques et résultats expérimentaux
+tests/                     Tests unitaires
+```
+
+## Données, sources et licences
+
+| Données | Source | Licence / attribution |
+| --- | --- | --- |
+| Historique national 2024–2025 ; validation 2026 | [RTE éCO2mix — consolidé et définitif](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-cons-def/) | [Licence Ouverte v2.0 – Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) ; RTE / ODRÉ |
+| Mesures récentes | [RTE éCO2mix — temps réel](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/) | Licence Ouverte v2.0 ; RTE / ODRÉ |
+| Prévisions météorologiques | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; Open-Meteo et fournisseurs de modèles météo, voir [licences](https://open-meteo.com/en/license) |
+| Géocodage | [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) | Données [GeoNames](https://www.geonames.org/) sous CC BY, attribution GeoNames et Open-Meteo |
+| Questions et critères d'évaluation | `data/evaluation/questions.json` | Jeu rédigé pour le projet avec assistance IA, à relire et valider par les auteurs |
+
+Le champ RTE utilisé est `taux_co2` (gCO₂/kWh), associé aux émissions de la production électrique française. Les séries sont régularisées au pas de 30 minutes en UTC. Les horaires sont affichés dans le fuseau Europe/Paris. Les mesures manquantes sont traitées sans interpolation à partir du futur. Les prévisions dérivées et agrégations sont produites par EcoTime à partir des sources ci-dessus.
+
+Le modèle [Qwen3 1.7B](https://ollama.com/library/qwen3:1.7b) est distribué sous [Apache 2.0](https://ollama.com/library/qwen3:1.7b/blobs/d18a5cc71b84). Les licences des données et du modèle ne constituent pas une licence du code original du projet. Respecter les [conditions d'utilisation d'Open-Meteo](https://open-meteo.com/en/terms) ; l'API gratuite est destinée à l'usage non commercial dans ses limites.
+
+## Notion 1 — Séries temporelles (TP5)
+
+### Méthode
+
+L'objectif est de prévoir les 48 prochaines demi-heures. Les données historiques 2024–2025 sont divisées chronologiquement : 80 % pour l'apprentissage, 20 % pour la comparaison. Les variables de retard et les statistiques glissantes sont construites uniquement avec les observations antérieures au point prédit.
+
+Six méthodes sont comparées : persistance, moyenne historique, persistance journalière, persistance hebdomadaire, SARIMA et XGBoost. SARIMA utilise une différenciation saisonnière journalière de période 48 suivie d'un ARMA(1,1) sur la série différenciée. XGBoost utilise notamment des variables calendaires, des retards et des statistiques glissantes. À 24 heures, ses prévisions sont récursives.
+
+La MAE (erreur absolue moyenne) et la RMSE (racine de l'erreur quadratique moyenne) sont exprimées en gCO₂/kWh. La RMSE pénalise davantage les grandes erreurs. R² mesure l'amélioration par rapport à une référence moyenne sur les observations évaluées et peut être négatif.
+
+### Résultats de l'expérience initiale
+
+Source : fichier `xgboost_metrics.csv` de la comparaison initiale (valeurs arrondies à quatre décimales).
+
+| Modèle | MAE 30 min | RMSE 30 min | R² 30 min | MAE 24 h | RMSE 24 h | R² 24 h |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Persistance | 0,7041 | 1,3932 | 0,9787 | 6,1064 | 8,9753 | 0,1140 |
+| XGBoost | 0,7618 | 1,2086 | 0,9840 | 4,6011 | 7,6106 | 0,3629 |
+| SARIMA | 1,0145 | 1,5612 | 0,9733 | 4,5240 | 6,9183 | 0,4735 |
+| Persistance journalière | 4,6927 | 7,4360 | 0,3946 | 4,6912 | 7,4369 | 0,3917 |
+| Persistance hebdomadaire | 6,9723 | 10,3909 | -0,1821 | 6,9503 | 10,3585 | -0,1802 |
+| Moyenne historique | 8,1426 | 9,8213 | -0,0561 | 8,1311 | 9,8057 | -0,0576 |
+
+Nombre d'observations communes : 7 009 à 30 minutes et 7 002 à 24 heures.
+
+À 30 minutes, la persistance minimise la MAE, tandis que XGBoost minimise la RMSE. À 24 heures, SARIMA obtient la plus faible MAE, soit une réduction d'environ 3,56 % par rapport à la persistance journalière. SARIMA est donc retenu pour l'application dont l'horizon est de 24 heures.
+
+Ce résultat est issu du jeu ayant servi à sélectionner le modèle et n'est pas une estimation finale indépendante. La validation complémentaire utilise les données de janvier 2026 et des fenêtres glissantes de 14 jours, sans réentraînement :
+
+```bash
+python -m src.validate_sarima
+```
+
+Résultats de la validation indépendante : **à compléter après exécution** à partir de `reports/results/sarima_validation_2026_metrics.csv`. Ne pas confondre ces résultats avec ceux de la sélection initiale.
+
+### Optimisation
+
+Pour chaque créneau possible, le programme calcule l'intensité moyenne pondérée par la durée de chaque intervalle. Les émissions estimées sont le produit de cette moyenne et de l'énergie consommée. Le meilleur créneau minimise cette valeur sous les contraintes demandées. Le premier créneau disponible sert de référence pour les économies estimées. Les conditions de séchage sont évaluées après la fin du cycle ; si aucun créneau compatible n'existe, l'application retourne une recommandation carbone seule en signalant l'absence de créneau météo favorable.
+
+## Notion 2 — Tool use (TP7)
+
+Le LLM Qwen3 1.7B est exécuté localement avec Ollama. Le prompt système décrit le rôle d'EcoTime, les unités, les limitations et les règles contre l'invention de données. Le modèle sélectionne les outils via leurs descriptions JSON Schema :
+
+| Outil | Arguments | Fonction |
+| --- | --- | --- |
+| `get_carbon_forecast` | `hours` | Prévisions carbone sur 1 à 24 heures |
+| `get_recommendation` | `duration_minutes`, `energy_kwh`, `city` et `drying_hours` facultatifs | Meilleur créneau, éventuellement avec séchage extérieur |
+| `get_weather` | `city`, `hours` | Prévisions météo sur 1 à 48 heures |
+
+Python vérifie les noms et arguments autorisés, exécute les fonctions et transmet les résultats JSON au LLM. La boucle est bornée et les appels identiques sont mis en cache par question. Le modèle n'exécute pas de code arbitraire. Les traces restent consultables dans l'application.
+
+### Expérience mesurée
+
+Protocole prévu : 30 questions annotées réparties en six catégories, trois configurations (90 conversations), même modèle, même prompt initial, même température et mêmes données figées, sans historique entre questions. Le programme enregistre les réponses, appels et durées ; les réponses sont ensuite évaluées manuellement selon les critères annotés.
+
+| Configuration | Outils disponibles | Taux de réussite | Hallucinations | Temps moyen |
+| --- | --- | --- | --- | --- |
+| A | Aucun | À mesurer | À mesurer | À mesurer |
+| B | Carbone uniquement | À mesurer | À mesurer | À mesurer |
+| C | Carbone et météo | À mesurer | À mesurer | À mesurer |
+
+Un premier test manuel de sélection de l'outil `get_recommendation` avec 120 minutes et 0,8 kWh a réussi. Il ne suffit pas à valider la qualité globale du LLM. Les résultats complets n'ont pas encore été communiqués ; remplacer les cellules ci-dessus uniquement par les mesures effectives.
+
+```bash
+python -m src.evaluate_agent snapshot
+python -m src.evaluate_agent run --ids Q01,Q17,Q26 --output reports/results/tool_use_pilot.csv
+python -m src.evaluate_agent run
+# Annoter reussite, hallucination et limites_ok dans le CSV
+python -m src.evaluate_agent summary
+```
+
+Conserver le même `snapshot.json` et les mêmes réglages pour toutes les configurations. Ne pas mélanger des résultats issus de différents prompts, limites de tokens ou modes de raisonnement. Consigner le nombre réel de questions communes et les échecs (y compris les timeouts). Si le protocole est réduit pour des raisons matérielles, documenter les identifiants retenus et utiliser les mêmes cas dans les trois configurations.
+
+Les taux de sélection et d'arguments corrects sont calculés automatiquement sur les cas évaluables. Les taux de réussite et d'hallucinations reposent sur les annotations manuelles (0/1). Les dénominateurs doivent être indiqués. Les temps sont mesurés sur la machine locale, avec des données figées, et ne représentent pas nécessairement les latences réseau en production.
+
+## Tests et validation
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Les tests unitaires couvrent la recommandation, la météo, la validation des outils, la boucle du LLM et l'évaluation. Les mocks permettent de tester sans interroger les API ni Ollama. Compléter le bilan réel des tests et vérifier manuellement les quatre sections Streamlit.
+
+État des validations finales : **à compléter** avec le rapport des tests, les résultats de janvier 2026 et l'expérience complète du Tool use.
 
 ## Limites
 
-- **Météo d'apprentissage ≠ météo d'utilisation** : le modèle apprend sur la météo *observée* (réanalyse ERA5) mais reçoit des *prévisions* en production. Son erreur réelle est donc un peu plus forte que la MAE mesurée.
-- **Le CO₂ français est déjà bas** (≈ 20-50 g/kWh, grâce au nucléaire et à l'hydraulique) : les écarts entre créneaux sont de quelques g/kWh, du même ordre que l'erreur du modèle. Le gain réel d'un décalage est modeste.
-- Le taux éCO2mix ne tient compte que de la production **en France** (pas des importations).
-- Le calendrier ne contient pas les jours fériés.
-- La vérification du « bon créneau » par recherche de l'heure dans le texte est grossière.
+- Les prévisions sont incertaines, notamment à long horizon, et les performances de SARIMA peuvent varier selon la période.
+- L'intensité carbone de production nationale n'est pas une mesure des émissions marginales évitées ni de l'empreinte complète de l'électricité consommée.
+- L'optimisation suppose une puissance constante pendant le cycle ; les appareils réels peuvent avoir des profils variables.
+- Les règles de séchage sont heuristiques et ne garantissent pas que le linge sera sec. La météo peut évoluer.
+- Le modèle local Qwen3 1.7B peut choisir un mauvais outil, mal interpréter un résultat ou produire une hallucination.
+- Des lenteurs et des timeouts Ollama ont été rencontrés pendant les essais. L'exécution dépend du matériel ; un environnement Python incohérent peut aussi empêcher le chargement du modèle sauvegardé.
+- Les API externes peuvent être indisponibles. L'expérience du LLM porte sur un nombre limité de questions et un instantané météo de Belfort ; les annotations comportent une part de subjectivité.
+
+## Références pédagogiques
+
+- [Cours et TP d'intelligence artificielle — BUT3](https://github.com/davidlaiymani/IA_BUT3) : TP5 (séries temporelles), TP7 (LLM et outils).
+- [Streamlit](https://docs.streamlit.io/), [statsmodels](https://www.statsmodels.org/), [XGBoost](https://xgboost.readthedocs.io/), [Ollama](https://docs.ollama.com/).
+
+Projet réalisé avec assistance IA pour la programmation et la documentation ; les choix techniques et les résultats doivent être compris et validés par les auteurs.
