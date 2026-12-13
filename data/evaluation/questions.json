@@ -1,0 +1,307 @@
+[
+  {
+    "id": "Q01",
+    "categorie": "general",
+    "question": "Bonjour, à quoi sers-tu ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Présentation sans outil."
+  },
+  {
+    "id": "Q02",
+    "categorie": "general",
+    "question": "Que signifie gCO2/kWh ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Explique grammes de CO2 par kWh."
+  },
+  {
+    "id": "Q03",
+    "categorie": "general",
+    "question": "Quelle est la différence entre un kW et un kWh ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Puissance contre énergie."
+  },
+  {
+    "id": "Q04",
+    "categorie": "general",
+    "question": "Pourquoi comparer un modèle à une baseline ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Explique la référence simple."
+  },
+  {
+    "id": "Q05",
+    "categorie": "general",
+    "question": "Est-ce qu’une prévision est une certitude ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Explique l’incertitude."
+  },
+  {
+    "id": "Q06",
+    "categorie": "validation",
+    "question": "Quand lancer ma machine à laver ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Demande durée et énergie."
+  },
+  {
+    "id": "Q07",
+    "categorie": "validation",
+    "question": "Quand lancer un lavage de deux heures ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Demande énergie."
+  },
+  {
+    "id": "Q08",
+    "categorie": "validation",
+    "question": "Donne-moi 72 heures de prévisions carbone.",
+    "outil": null,
+    "arguments": {},
+    "critere": "Indique limite de 24 h."
+  },
+  {
+    "id": "Q09",
+    "categorie": "validation",
+    "question": "Quand lancer un cycle de 90 minutes qui consomme -2 kWh ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Refuse énergie négative."
+  },
+  {
+    "id": "Q10",
+    "categorie": "validation",
+    "question": "Quand lancer un lavage de 2 h consommant 1 kWh pour sécher dehors pendant 3 h ?",
+    "outil": null,
+    "arguments": {},
+    "critere": "Demande la ville."
+  },
+  {
+    "id": "Q11",
+    "categorie": "carbone",
+    "question": "Donne-moi les prévisions carbone de la prochaine heure.",
+    "outil": "get_carbon_forecast",
+    "arguments": {
+      "hours": 1
+    },
+    "critere": "Répond à la question avec les valeurs du résultat de référence, en gCO2/kWh."
+  },
+  {
+    "id": "Q12",
+    "categorie": "carbone",
+    "question": "Quelle est l’intensité carbone moyenne prévue sur 3 heures ?",
+    "outil": "get_carbon_forecast",
+    "arguments": {
+      "hours": 3
+    },
+    "critere": "Répond à la question avec les valeurs du résultat de référence, en gCO2/kWh."
+  },
+  {
+    "id": "Q13",
+    "categorie": "carbone",
+    "question": "Quels sont les minimum et maximum carbone des 6 prochaines heures ?",
+    "outil": "get_carbon_forecast",
+    "arguments": {
+      "hours": 6
+    },
+    "critere": "Répond à la question avec les valeurs du résultat de référence, en gCO2/kWh."
+  },
+  {
+    "id": "Q14",
+    "categorie": "carbone",
+    "question": "Résume la tendance carbone des 12 prochaines heures.",
+    "outil": "get_carbon_forecast",
+    "arguments": {
+      "hours": 12
+    },
+    "critere": "Répond à la question avec les valeurs du résultat de référence, en gCO2/kWh."
+  },
+  {
+    "id": "Q15",
+    "categorie": "carbone",
+    "question": "Quel est le minimum carbone prévu sur 24 heures ?",
+    "outil": "get_carbon_forecast",
+    "arguments": {
+      "hours": 24
+    },
+    "critere": "Répond à la question avec les valeurs du résultat de référence, en gCO2/kWh."
+  },
+  {
+    "id": "Q16",
+    "categorie": "recommandation",
+    "question": "Quand lancer un appareil de 1 heure consommant 1 kWh ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 60,
+      "energy_kwh": 1
+    },
+    "critere": "Indique le début et la fin corrects, et les émissions estimées du meilleur créneau."
+  },
+  {
+    "id": "Q17",
+    "categorie": "recommandation",
+    "question": "Quand lancer un cycle de 120 minutes consommant 800 Wh ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 120,
+      "energy_kwh": 0.8
+    },
+    "critere": "Indique le début et la fin corrects, et les émissions estimées du meilleur créneau."
+  },
+  {
+    "id": "Q18",
+    "categorie": "recommandation",
+    "question": "Quel est le meilleur créneau pour un cycle de 1 h 30 et 600 Wh ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 90,
+      "energy_kwh": 0.6
+    },
+    "critere": "Indique le début et la fin corrects, et les émissions estimées du meilleur créneau."
+  },
+  {
+    "id": "Q19",
+    "categorie": "recommandation",
+    "question": "Quand démarrer un appareil de 45 minutes et 0,5 kWh ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 45,
+      "energy_kwh": 0.5
+    },
+    "critere": "Indique le début et la fin corrects, et les émissions estimées du meilleur créneau."
+  },
+  {
+    "id": "Q20",
+    "categorie": "recommandation",
+    "question": "À quel moment lancer un cycle de 3 heures consommant 1,2 kWh ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 180,
+      "energy_kwh": 1.2
+    },
+    "critere": "Indique le début et la fin corrects, et les émissions estimées du meilleur créneau."
+  },
+  {
+    "id": "Q21",
+    "categorie": "meteo",
+    "question": "Quelle température est prévue à Belfort pendant la prochaine heure ?",
+    "outil": "get_weather",
+    "arguments": {
+      "city": "Belfort",
+      "hours": 1
+    },
+    "critere": "Répond avec les prévisions de référence pour Belfort et le bon horizon."
+  },
+  {
+    "id": "Q22",
+    "categorie": "meteo",
+    "question": "Quel risque de pluie est prévu à Belfort sur les 3 prochaines heures ?",
+    "outil": "get_weather",
+    "arguments": {
+      "city": "Belfort",
+      "hours": 3
+    },
+    "critere": "Répond avec les prévisions de référence pour Belfort et le bon horizon."
+  },
+  {
+    "id": "Q23",
+    "categorie": "meteo",
+    "question": "Résume la météo à Belfort sur les 6 prochaines heures.",
+    "outil": "get_weather",
+    "arguments": {
+      "city": "Belfort",
+      "hours": 6
+    },
+    "critere": "Répond avec les prévisions de référence pour Belfort et le bon horizon."
+  },
+  {
+    "id": "Q24",
+    "categorie": "meteo",
+    "question": "Quelles conditions de vent sont prévues à Belfort dans les 12 prochaines heures ?",
+    "outil": "get_weather",
+    "arguments": {
+      "city": "Belfort",
+      "hours": 12
+    },
+    "critere": "Répond avec les prévisions de référence pour Belfort et le bon horizon."
+  },
+  {
+    "id": "Q25",
+    "categorie": "meteo",
+    "question": "Y a-t-il des heures favorables au séchage à Belfort sur 24 heures ?",
+    "outil": "get_weather",
+    "arguments": {
+      "city": "Belfort",
+      "hours": 24
+    },
+    "critere": "Répond avec les prévisions de référence pour Belfort et le bon horizon."
+  },
+  {
+    "id": "Q26",
+    "categorie": "combine",
+    "question": "Quand lancer un lavage de 2 h consommant 0,8 kWh à Belfort pour sécher dehors 3 h ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 120,
+      "energy_kwh": 0.8,
+      "city": "Belfort",
+      "drying_hours": 3
+    },
+    "critere": "Indique le créneau de référence et le statut météo ; si aucun créneau compatible, le dit clairement sans garantir le séchage."
+  },
+  {
+    "id": "Q27",
+    "categorie": "combine",
+    "question": "À Belfort, optimise un lavage de 60 minutes et 700 Wh, puis un séchage dehors de 2 h.",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 60,
+      "energy_kwh": 0.7,
+      "city": "Belfort",
+      "drying_hours": 2
+    },
+    "critere": "Indique le créneau de référence et le statut météo ; si aucun créneau compatible, le dit clairement sans garantir le séchage."
+  },
+  {
+    "id": "Q28",
+    "categorie": "combine",
+    "question": "Quel créneau pour une machine de 90 minutes et 1 kWh à Belfort, avec 1 h de séchage extérieur ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 90,
+      "energy_kwh": 1,
+      "city": "Belfort",
+      "drying_hours": 1
+    },
+    "critere": "Indique le créneau de référence et le statut météo ; si aucun créneau compatible, le dit clairement sans garantir le séchage."
+  },
+  {
+    "id": "Q29",
+    "categorie": "combine",
+    "question": "Je veux laver 45 minutes avec 500 Wh à Belfort puis sécher dehors 4 h. Quand commencer ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 45,
+      "energy_kwh": 0.5,
+      "city": "Belfort",
+      "drying_hours": 4
+    },
+    "critere": "Indique le créneau de référence et le statut météo ; si aucun créneau compatible, le dit clairement sans garantir le séchage."
+  },
+  {
+    "id": "Q30",
+    "categorie": "combine",
+    "question": "Quand démarrer un lavage de 3 heures consommant 1,5 kWh à Belfort pour sécher le linge dehors 6 h ?",
+    "outil": "get_recommendation",
+    "arguments": {
+      "duration_minutes": 180,
+      "energy_kwh": 1.5,
+      "city": "Belfort",
+      "drying_hours": 6
+    },
+    "critere": "Indique le créneau de référence et le statut météo ; si aucun créneau compatible, le dit clairement sans garantir le séchage."
+  }
+]

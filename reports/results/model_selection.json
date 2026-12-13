@@ -1,0 +1,20 @@
+{
+    "criterion": "MAE",
+    "best_models": {
+        "30min": {
+            "modele": "persistance",
+            "MAE": 0.7040947353402768,
+            "RMSE": 1.3932249494383455,
+            "R2": 0.9787477044192346
+        },
+        "24h": {
+            "modele": "sarima",
+            "MAE": 4.524017564605615,
+            "RMSE": 6.918338090738152,
+            "R2": 0.4735478529106084
+        }
+    },
+    "selected_model": "sarima",
+    "forecast_horizon": 48,
+    "frequency_minutes": 30
+}
