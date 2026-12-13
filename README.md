@@ -1,3 +1,4 @@
+## Nathan Gurgey, Mathias Dumain
 # EcoTime — Le meilleur moment pour consommer
 
 Projet universitaire de BUT3 Informatique — Intelligence artificielle (TP5 et TP7).
