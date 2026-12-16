@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
-from baselines import (
+from .baselines import (
     load_data,
     split_data,
     evaluate_model,
